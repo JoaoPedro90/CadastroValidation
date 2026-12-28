@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CadastroValidation.Api.Tests.Infrastructure;
@@ -13,14 +14,20 @@ namespace CadastroValidation.Api.Tests.Infrastructure;
 /// Sobe a API em memória usando SQLite in-memory no lugar do SQL Server
 /// e com a aplicação automática de migrations desativada.
 /// </summary>
-public sealed class CadastroApiFactory : WebApplicationFactory<Program>
+public class CadastroApiFactory : WebApplicationFactory<Program>
 {
+    /// <summary>Ambiente de hospedagem usado pela API nos testes.</summary>
+    protected virtual string Ambiente => "Testing";
+
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(Ambiente);
         builder.UseSetting("Database:ApplyMigrationsOnStartup", "false");
+        // Garante a precedência sobre appsettings.{Ambiente}.json (ex.: Development liga as migrations).
+        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
+            new Dictionary<string, string?> { ["Database:ApplyMigrationsOnStartup"] = "false" }));
 
         builder.ConfigureTestServices(services =>
         {

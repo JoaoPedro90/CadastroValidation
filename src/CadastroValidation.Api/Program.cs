@@ -1,5 +1,6 @@
 using CadastroValidation.Api.Endpoints;
 using CadastroValidation.Api.Extensions;
+using CadastroValidation.Api.OpenApi;
 using CadastroValidation.Application;
 using CadastroValidation.Infrastructure;
 using CadastroValidation.Infrastructure.Persistence;
@@ -7,7 +8,7 @@ using CadastroValidation.Infrastructure.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
+builder.Services.AddDocumentacaoOpenApi();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
 builder.Services.AddHealthChecks()
@@ -20,7 +21,8 @@ app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    // Documento OpenAPI (/openapi/v1.json), Swagger UI (/swagger) e redirecionamento de / para /swagger.
+    app.UseDocumentacaoOpenApi();
 }
 
 app.MapHealthChecks("/health");
